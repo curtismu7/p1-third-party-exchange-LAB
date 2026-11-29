@@ -87,7 +87,7 @@ describe("shell", () => {
     await ready();
     expect(screen.getByTestId("mode-modal").dataset.mode).toBe("mock");
     expect(screen.getByTestId("mode-modal")).toHaveTextContent(/MOCK/);
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/SIMULATED: a mock of PingOne token exchange with a third-party actor token\. Nothing here calls PingOne, a third-party issuer or any tenant/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/SIMULATED: a mock of PingOne token exchange with a third-party actor token\. Nothing here calls PingOne, a third-party issuer or any tenant, except the Real exchange \(your browser\) tab, which says REAL and sends only when you press its button/);
     expect(screen.queryByTestId("banner")).toBeNull();
     expect(document.querySelector("main > p.banner")).toBeNull();
     expect(screen.getByTestId("mode-select")).toHaveValue("mock");
@@ -281,6 +281,7 @@ describe("compare, setup and admin tabs", () => {
 describe("talk track and presenter mode", () => {
   it("lists the talk track; presenter mode shows the say-text and the modal stays closed once dismissed; Esc leaves", async () => {
     await ready();
+    await userEvent.click(screen.getByTestId("mode-modal-ok")); // v2 stops every key reaching the page while the modal is open
     await userEvent.click(screen.getByRole("tab", { name: "Talk track" }));
     expect(screen.getByTestId("talk-track")).toHaveTextContent("Everything is simulated.");
     await userEvent.click(screen.getByRole("tab", { name: "Exchange lab" }));
@@ -333,39 +334,38 @@ describe("the Real-or-mock modal on every tab, in presenter mode, hosted and unk
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent(/HOSTED SIMULATION: a mock of PingOne token exchange/));
     expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/^MOCK\s*SIMULATED:/);
   });
-  it("while nothing has answered, and when both calls fail, the modal says both and reads MOCK", async () => {
+  it("while nothing has answered, and when both calls fail, the modal shows nothing (no mode or hosted state is claimed)", async () => {
     override.info = () => new Promise(() => {});
     override.vendors = () => new Promise(() => {});
     const { unmount } = render(<App />);
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(STATE_LINES.unknown);
-    expect(screen.getByTestId("mode-modal").dataset.mode).toBe("mock");
-    expect(STATE_LINES.unknown).toMatch(/HOSTED SIMULATION/);
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     unmount();
     override.info = async () => ({ ok: false, status: 500, json: async () => ({}) });
     override.vendors = async () => ({ ok: false, status: 500, json: async () => ({}) });
     render(<App />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the app");
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(STATE_LINES.unknown);
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
-  it("the owner-run live build (gate passed): the line says SIMULATED except the Live tab and that Live is NOT a simulation; Real reads REAL with the same facts", async () => {
+  it("the owner-run live build (gate passed): Mock says SIMULATED with the Live and Real exchange tabs as the exception; Real says the Live tab writes to a real PingOne and every other tab is still a simulation", async () => {
     override.info = async () => ({ ok: true, status: 200, json: async () => ({ mode: "live", simulated: true, hosted: false, source: "mock", realAvailable: true, live: { requested: true, enabled: true, reasons: [] } }) });
     render(<App />);
-    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent(/SIMULATED except the Live tab\. LIVE: this writes to a real PingOne environment/));
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/It is NOT a simulation/);
+    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent(/The Live and Real exchange tabs are the exception: they call a real PingOne when you press their buttons/));
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/^MOCK\s*SIMULATED: a mock of PingOne token exchange/);
     expect(screen.getByTestId("mode-modal").dataset.mode).toBe("mock");
     cleanup();
     override.info = async () => ({ ok: true, status: 200, json: async () => ({ mode: "live", simulated: true, hosted: false, source: "real", realAvailable: true, live: { requested: true, enabled: true, reasons: [] } }) });
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("mode-modal").dataset.mode).toBe("real"));
     expect(screen.getByTestId("mode-modal")).toHaveTextContent(/REAL/);
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/creates throwaway p1x-live-\* objects, uses them, and deletes them again/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/creates throwaway p1x-live-\* objects, uses them and deletes them again/);
+    expect(screen.getByTestId("mode-modal")).toHaveTextContent(/Every other tab is still a simulation/);
   });
-  it("a Real build reads MOCK until /api/info answers, then REAL", async () => {
+  it("a Real build shows no modal until /api/info answers, then REAL", async () => {
     let release;
     const held = new Promise((r) => { release = r; });
     override.info = async () => { await held; return { ok: true, status: 200, json: async () => ({ mode: "live", simulated: true, hosted: false, source: "real", realAvailable: true, live: { requested: true, enabled: true, reasons: [] } }) }; };
     render(<App />);
-    expect((await screen.findByTestId("mode-modal")).dataset.mode).toBe("mock");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     release();
     await waitFor(() => expect(screen.getByTestId("mode-modal").dataset.mode).toBe("real"));
   });

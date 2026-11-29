@@ -151,6 +151,7 @@ describe("Guided walk", () => {
   });
   it("keyboard: arrows move between steps unless focus is in an input; focus moves to the new heading", async () => {
     await ready();
+    await userEvent.click(screen.getByTestId("mode-modal-ok")); // v2 stops every key reaching the page while the modal is open
     fireEvent.keyDown(document.body, { key: "ArrowRight" });
     await waitFor(() => expect(screen.getByTestId("kicker")).toHaveTextContent("Step 2 of 7"));
     await waitFor(() => expect(screen.getByTestId("walk-heading")).toHaveFocus());
@@ -164,14 +165,15 @@ describe("Guided walk", () => {
     fireEvent.keyDown(document.body, { key: "ArrowLeft", ctrlKey: true });
     expect(screen.getByTestId("kicker")).toHaveTextContent("Step 3 of 7");
   });
-  it("presenter mode keeps working and shows the walk with its talk-track beat; the modal does not break it", async () => {
+  it("presenter mode keeps working and shows the walk with its talk-track beat once the modal is dismissed", async () => {
     await ready();
+    await userEvent.click(screen.getByTestId("mode-modal-ok")); // v2 stops every key reaching the page while the modal is open
     await userEvent.keyboard("p");
     expect(await screen.findByTestId("presenter-say")).toHaveTextContent("Say idea");
     expect(screen.getByTestId("walk")).toBeInTheDocument();
     await userEvent.click(screen.getByTestId("walk-next"));
     expect(screen.getByTestId("presenter-say")).toHaveTextContent("Say issuer");
-    expect(screen.getByTestId("mode-modal")).toBeVisible();
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     await userEvent.keyboard("{Escape}");
     expect(document.querySelector(".app--presenter")).toBeNull();
   });

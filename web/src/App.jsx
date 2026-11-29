@@ -39,16 +39,17 @@ export const REAL_LOCAL_TAB = { id: "reallocal", label: "Real exchange (local)" 
 const SAY = { exchange: ["trust", "result"], wire: ["send"], diagram: ["send"], compare: ["compare"], setup: ["idea"], admin: ["know"], realbrowser: ["know"], reallocal: ["know"], live: ["know"] };
 // Which talk-track beat presenter mode shows on each step of the walk (the talk track has one beat per step).
 const WALK_SAY = STEPS.map((x) => x.id);
-// The Real-or-mock modal's lines, one per state the old banner had (its wording kept). The modal never claims "not hosted" before it knows: until
-// /api/info and /api/vendors answer (or if both fail) it says both, honestly. The mode stays MOCK in every state but Real; the storage key varies per
-// state, so the modal shows again when the state resolves (for example from unknown to hosted).
-const TAIL = "Nothing here calls PingOne, a third-party issuer or any tenant.";
-const LIVE_LINE = "SIMULATED except the Live tab. LIVE: this writes to a real PingOne environment (it creates throwaway p1x-live-* objects, uses them, and deletes them again). It is NOT a simulation.";
+// The Real-or-mock modal's lines, one per state. The modal shows nothing until it knows the state (mode={null} until /api/info answers and hosted is
+// known; also if both calls fail), so it never claims "not hosted" early. The mode stays MOCK in every state but Real. The Real selection changes no
+// server behaviour: the Live and Real exchange tabs are the only real parts, and they work whichever mode is selected, so every line says so. The storage key
+// varies per state, so the modal shows again when the state changes.
+const TAIL = "Nothing here calls PingOne, a third-party issuer or any tenant, except the Real exchange (your browser) tab, which says REAL and sends only when you press its button.";
+const LIVE_EXCEPT = "The Live and Real exchange tabs are the exception: they call a real PingOne when you press their buttons (the Live tab creates throwaway p1x-live-* objects and deletes them again).";
+const LIVE_LINE = "The Live tab writes to a real PingOne environment: it creates throwaway p1x-live-* objects, uses them and deletes them again, and the Real exchange tabs send one real token-exchange request. Every other tab is still a simulation with MOCK-issued teaching tokens.";
 export const STATE_LINES = {
-  unknown: `SIMULATED / HOSTED SIMULATION: a mock of PingOne token exchange with a third-party actor token. ${TAIL}`,
   local: `SIMULATED: a mock of PingOne token exchange with a third-party actor token. ${TAIL}`,
   hosted: `HOSTED SIMULATION: a mock of PingOne token exchange with a third-party actor token. ${TAIL}`,
-  live: LIVE_LINE,
+  live: `SIMULATED: a mock of PingOne token exchange with a third-party actor token. ${LIVE_EXCEPT}`,
 };
 const THEME_KEY = "p1tpe.theme";
 const THEMES = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]];
@@ -271,7 +272,7 @@ function AppInner() {
           )}
         </div>
       </main>
-      <ModeModal mode={info?.source === "real" ? "real" : "mock"} lines={modeLines} storageKey={`p1x-mode-${modeState}`} />
+      <ModeModal mode={modeState === "unknown" ? null : info?.source === "real" ? "real" : "mock"} lines={modeLines} storageKey={`p1x-mode-${modeState}`} />
     </div>
   );
 }
