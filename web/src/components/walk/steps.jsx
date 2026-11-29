@@ -46,7 +46,7 @@ export function StepIdea({ headRef, config }) {
   const cards = [["Trust", "Tell PingOne which other issuer to believe (a trusted issuer)."], ["Assign", "Give that trust to one application."], ["Map", "Say which claims of the other token to copy into the new one."], ["Send", "The app sends both tokens in one request."]];
   return (
     <>
-      <Head n={1} headRef={headRef} title="Let PingOne trust a token it didn't issue" lede={`An app like ${config.cast.castApp} has a PingOne token for the user, and a token from somewhere else (PingFederate, Okta, Auth0, Microsoft). PingOne can now check the second one and mix what it says into the token it hands back.`} />
+      <Head n={1} headRef={headRef} title="Let PingOne trust a token it didn't issue" lede={`An app like ${config.cast.castApp}${config.cast.castBrand ? ` at ${config.cast.castBrand}` : ''} has a PingOne token for the user, and a token from somewhere else (PingFederate, Okta, Auth0, Microsoft). PingOne can now check the second one and mix what it says into the token it hands back.`} />
       <div className="two">
         <div className="card"><h3>Before</h3><p>Both tokens had to come from <b>the same PingOne environment</b>.</p></div>
         <div className="card"><h3>Now</h3><p>The second token can come from <b>any issuer you trust</b>, as long as it is a signed JWT.</p></div>
