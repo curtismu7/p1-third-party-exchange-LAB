@@ -64,3 +64,11 @@ test('retail, health and finance still render their own brand and no airline wor
     }
   });
 });
+
+test('the default page vendors payload carries AirGuard Airlines for the step-1 lede; another pack carries its own brand', async () => {
+  await withServer(async (url) => {
+    const cast = async (q = '') => (await (await fetch(`${url}/api/vendors${q}`)).json()).cast;
+    assert.equal((await cast()).castBrand, 'AirGuard Airlines');
+    assert.equal((await cast('?vertical=retail')).castBrand, 'Northwind Retail');
+  });
+});

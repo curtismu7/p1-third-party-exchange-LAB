@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, within, fireEvent, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
+import { StepIdea } from "./components/walk/steps.jsx";
 import FontSize, { readFontSize } from "./components/FontSize";
 import { setJsonView } from "./components/JsonPane.jsx";
 
@@ -62,6 +63,17 @@ describe("Guided walk", () => {
     expect(screen.queryByRole("tab", { name: "Live" })).toBeNull();
     expect(screen.queryByRole("tab", { name: "Real exchange (local)" })).toBeNull();
     expect(screen.getByTestId("mode-modal")).toBeVisible();
+  });
+  it("step 1 names the customer when the cast has one, and says nothing extra when it does not", async () => {
+    const { unmount } = render(<StepIdea config={{ ...CONFIG, cast: { castApp: "booking-app", castBrand: "AirGuard Airlines" } }} />);
+    expect(screen.getByText(/An app like booking-app at AirGuard Airlines has a PingOne token/)).toBeInTheDocument();
+    unmount();
+    render(<StepIdea config={{ ...CONFIG, cast: { castApp: "orders-app", castBrand: "Northwind Retail" } }} />);
+    expect(screen.getByText(/An app like orders-app at Northwind Retail has/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("AirGuard");
+    cleanup();
+    render(<StepIdea config={CONFIG} />);
+    expect(screen.getByText(/An app like orders-app has a PingOne token/)).toBeInTheDocument();
   });
   it("has seven steps with the right kickers, reachable with Next and Back; Next becomes Start over on the last step", async () => {
     await ready();
