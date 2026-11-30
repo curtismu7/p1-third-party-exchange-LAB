@@ -200,8 +200,8 @@ function AppInner() {
   const advancedTabs = [...TABS, REAL_BROWSER_TAB, ...(liveInfo ? [LIVE_TAB] : []), ...(liveOn ? [REAL_LOCAL_TAB] : [])];
   const tabs = advancedTabs;
   const hosted = config ? !!config.hosted : info ? !!info.hosted : null;
-  // Hosted wins; otherwise the state is known once /api/info has answered (or failed): live-enabled (the owner-run Live tab is on) or plain local.
-  const modeState = hosted === true ? "hosted" : hosted === false && info !== undefined ? (liveOn ? "live" : "local") : "unknown";
+  // Hosted wins (a hosted build is Mock-only); otherwise the state is known only once /api/info has answered (a failed info is unknown, never a guessed MOCK): live-enabled (the owner-run Live tab is on) or plain local.
+  const modeState = hosted === true ? "hosted" : hosted === false && info ? (liveOn ? "live" : "local") : "unknown";
   const modeLines = { mock: STATE_LINES[modeState], real: LIVE_LINE };
   return (
     <div className={`app${presenter ? " app--presenter" : ""}`}>

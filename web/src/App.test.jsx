@@ -346,6 +346,12 @@ describe("the Real-or-mock modal on every tab, in presenter mode, hosted and unk
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the app");
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
+  it("when /api/info fails but /api/vendors answers, the modal shows nothing (a wrong label is worse than none)", async () => {
+    override.info = async () => ({ ok: false, status: 500, json: async () => ({}) });
+    render(<App />);
+    await screen.findByTestId("vendor-okta");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+  });
   it("the owner-run live build (gate passed): Mock says SIMULATED with the Live and Real exchange tabs as the exception; Real says the Live tab writes to a real PingOne and every other tab is still a simulation", async () => {
     override.info = async () => ({ ok: true, status: 200, json: async () => ({ mode: "live", simulated: true, hosted: false, source: "mock", realAvailable: true, live: { requested: true, enabled: true, reasons: [] } }) });
     render(<App />);
