@@ -5,6 +5,7 @@ import App from "./App";
 import { StepIdea } from "./components/walk/steps.jsx";
 import FontSize, { readFontSize } from "./components/FontSize";
 import { setJsonView } from "./components/JsonPane.jsx";
+import { AIRLINE, findRetiredNames } from "../../server/src/brand/airlineBrand.js";
 
 const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 const jwt = (c, kid = "mock-key") => `${b64({ alg: "RS256", typ: "JWT", kid })}.${b64(c)}.${"S".repeat(342)}`;
@@ -65,12 +66,13 @@ describe("Guided walk", () => {
     expect(screen.getByTestId("mode-modal")).toBeVisible();
   });
   it("step 1 names the customer when the cast has one, and says nothing extra when it does not", async () => {
-    const { unmount } = render(<StepIdea config={{ ...CONFIG, cast: { castApp: "booking-app", castBrand: "AirGuard Airlines" } }} />);
-    expect(screen.getByText(/An app like booking-app at AirGuard Airlines has a PingOne token/)).toBeInTheDocument();
+    const { unmount } = render(<StepIdea config={{ ...CONFIG, cast: { castApp: "booking-app", castBrand: AIRLINE.name } }} />);
+    expect(screen.getByText(`An app like booking-app at ${AIRLINE.name} has a PingOne token`, { exact: false })).toBeInTheDocument();
+    expect(findRetiredNames(document.body.textContent)).toEqual([]);
     unmount();
     render(<StepIdea config={{ ...CONFIG, cast: { castApp: "orders-app", castBrand: "Northwind Retail" } }} />);
     expect(screen.getByText(/An app like orders-app at Northwind Retail has/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toContain("AirGuard");
+    expect(document.body.textContent).not.toContain(AIRLINE.shortName);
     cleanup();
     render(<StepIdea config={CONFIG} />);
     expect(screen.getByText(/An app like orders-app has a PingOne token/)).toBeInTheDocument();
