@@ -107,7 +107,7 @@ npx newman run postman/p1-third-party-exchange-lab.postman_collection.json
 
 ## Branding
 
-Copy `customer.config.example.json` to `customer.config.json` (git-ignored, read on every request) to set brand, app, resource and host. Four built-in vertical packs (airlines, retail, health, finance) supply the defaults; the default is `airlines` (AirGuard Airlines, a fictional airline, app `booking-app`, resource `booking`, host `api.airguard.example`).
+Copy `customer.config.example.json` to `customer.config.json` (git-ignored, read on every request) to set brand, app, resource and host. Four built-in vertical packs (airlines, retail, health, finance) supply the defaults; the default is `airlines` (PingAir Airlines, a fictional airline, app `booking-app`, resource `booking`, host `api.pingair.example`). The airline name comes from `server/src/brand/airlineBrand.js`, a byte-for-byte copy of the shared brand file (`shared/brand/` in AI-DEMO-Standalone); never edit the copy. A saved `customer.config.json` that still sets `cast.brand` to an older name keeps winning: delete that line (or the file) to get the default back.
 
 ## Sources and status of claims (rule 2)
 

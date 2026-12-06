@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { rawHttp, withServer } from './helpers.js';
 import { verifyJwt } from '../src/jwt.js';
+import { AIRLINE } from '../src/brand/airlineBrand.js';
 
 test('GET /api/health answers demo-health/1, ready and offline', async () => {
   await withServer(async (url) => {
@@ -93,7 +94,7 @@ test('GET /api/vendors returns the issuers, the labels, the defaults and the fil
     assert.match(j.tokenLabel, /MOCK-ISSUED/);
     assert.deepEqual(j.defaults, { expRequired: true, iatRequired: false, nbfRequired: false, audiences: '', clockSkew: 0, maxFutureValidity: 0, assigned: true });
     assert.equal(j.cast.castApp, 'booking-app');
-    assert.equal(j.cast.castBrand, 'AirGuard Airlines');
+    assert.equal(j.cast.castBrand, AIRLINE.name);
     j = await (await fetch(`${url}/api/vendors?vertical=finance`)).json();
     assert.equal(j.cast.castApp, 'payments-app');
     j = await (await fetch(`${url}/api/vendors?vertical=__proto__`)).json();
@@ -118,7 +119,7 @@ test('POST /api/exchange: the default exchange succeeds, with checks, request, t
     assert.ok(j.checks.every((c) => c.ok));
     assert.match(j.request, /actor_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Ajwt/);
     assert.deepEqual(j.issued.act, { sub: 'cc_client' });
-    assert.equal(j.issued.aud[0], 'https://api.airguard.example/booking');
+    assert.equal(j.issued.aud[0], `https://api.${AIRLINE.host}.example/booking`);
     assert.equal(j.subject.sub, '22222222-2222-2222-2222-222222222222');
     assert.equal(j.actor.iss, 'https://pf.vendor.example:9031');
     assert.match(j.jwtLabel, /MOCK/);

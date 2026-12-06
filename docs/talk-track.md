@@ -4,7 +4,7 @@
 
 ## The idea
 
-Everything here is simulated: the tokens, the checks and the issued token are invented by this app. AirGuard Airlines is a made-up customer. PingOne token exchange used to accept only tokens from the same environment. Now booking-app can present a PingOne user token as the subject and a JWT from another issuer as the actor, with actor_token_type urn:ietf:params:oauth:token-type:jwt. The capability is behind a feature flag and the guide gives no flag name, so check with Ping that it is on in your environment. Four things to set up: trust, assign, map, send.
+Everything here is simulated: the tokens, the checks and the issued token are invented by this app. PingAir Airlines is a made-up customer. PingOne token exchange used to accept only tokens from the same environment. Now booking-app can present a PingOne user token as the subject and a JWT from another issuer as the actor, with actor_token_type urn:ietf:params:oauth:token-type:jwt. The capability is behind a feature flag and the guide gives no flag name, so check with Ping that it is on in your environment. Four things to set up: trust, assign, map, send.
 
 ## Pick an issuer
 
